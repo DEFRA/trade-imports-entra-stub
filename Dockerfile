@@ -1,5 +1,5 @@
-ARG PARENT_VERSION=3.2.8-node24.22.3
-ARG PORT=3000
+ARG PARENT_VERSION=3.2.13-node26.15.1
+ARG PORT=3010
 ARG PORT_DEBUG=9229
 
 FROM defradigital/node-development:${PARENT_VERSION} AS development
@@ -11,10 +11,12 @@ ENV TZ="Europe/London"
 ARG PORT
 ARG PORT_DEBUG
 ENV PORT=${PORT}
+# A published port cannot reach the container's loopback. Publish 9229 on 127.0.0.1 only.
+ENV INSPECTOR_HOST=0.0.0.0
 EXPOSE ${PORT} ${PORT_DEBUG}
 
 COPY --chown=node:node --chmod=755 package*.json ./
-RUN npm install
+RUN npm install --ignore-scripts
 COPY --chown=node:node --chmod=755 . .
 RUN npm run build:frontend
 

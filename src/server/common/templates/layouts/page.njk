@@ -9,33 +9,8 @@
 
 {% set mainClasses = "app-main-wrapper" %}
 
-{% block headIcons %}
-  <link rel="icon" sizes="48x48" href="{{ getAssetPath("node_modules/govuk-frontend/dist/govuk/assets/images/favicon.ico") }}">
-  <link rel="icon" sizes="any" href="{{ getAssetPath("node_modules/govuk-frontend/dist/govuk/assets/images/favicon.svg") }}" type="image/svg+xml" >
-  <link rel="mask-icon" href="{{ getAssetPath("node_modules/govuk-frontend/dist/govuk/assets/images/govuk-icon-mask.svg") }}" color="{{ themeColor }}">
-  <link rel="apple-touch-icon" href="{{ getAssetPath("node_modules/govuk-frontend/dist/govuk/assets/images/govuk-icon-180.png") }}">
-  <link rel="manifest" href="{{ getAssetPath("node_modules/govuk-frontend/dist/govuk/assets/manifest.json") }}">
-{% endblock %}
-
 {% block head %}
-  {% if cookiesPolicy.analytics %}
-    {% include "../partials/google-tag-manager/head-content.njk" %}
-  {% endif %}
-
-  <link href="{{ getAssetPath('src/client/stylesheets/application.scss') }}" rel="stylesheet">
-{% endblock %}
-
-
-{% block bodyStart %}
-  {# Show banner only if user hasn't made a choice yet #}
-  {% if not cookiesPolicy.confirmed %}
-    {% include "../partials/cookies/banner.njk" %}
-  {% endif %}
-
-  {# Only load GTM when user has accepted analytics cookies #}
-  {% if cookiesPolicy.analytics %}
-    {% include "../partials/google-tag-manager/body-content.njk" %}
-  {% endif %}
+  <link href="{{ getAssetPath('stylesheets/application.scss') }}" rel="stylesheet">
 {% endblock %}
 
 {% block header %}
@@ -77,7 +52,7 @@
           text: "Privacy"
         },
         {
-          href: "/cookies",
+          href: "https://www.gov.uk/help/cookies",
           text: "Cookies"
         },
         {
@@ -90,5 +65,5 @@
 {% endblock %}
 
 {% block bodyEnd %}
-  <script type="module" src="{{ getAssetPath('src/client/javascripts/application.js') }}"></script>
+  <script type="module" src="{{ getAssetPath('application.js') }}"></script>
 {% endblock %}

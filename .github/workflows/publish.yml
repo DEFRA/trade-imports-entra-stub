@@ -5,11 +5,6 @@ on:
     branches:
       - main
 
-concurrency:
-  group: $${{ github.workflow }}
-  cancel-in-progress: false
-  queue: max
-
 permissions:
   id-token: write
   contents: write
@@ -26,10 +21,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v6
 
-      - name: Test code and Create Test Coverage Reports
-        uses: actions/setup-node@v7
+      - name: Build and Publish
+        uses: DEFRA/cdp-build-action/build@93f1ab34aafe1d7349c33e83b30c1a03e8e455fd
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create Test Coverage Reports
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -37,21 +37,9 @@ jobs:
           npm ci
           npm run build:frontend
           npm test
-
-      - name: Build and Publish
-        uses: DEFRA/cdp-build-action/build@main
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-#      - name: SonarCloud Auth
-#        id: sonar-auth
-#        uses: SonarSource/sonarqube-auth-action@v1.2
-#        continue-on-error: true
 #
 #      - name: SonarCloud Scan
-#        uses: SonarSource/sonarqube-scan-action@v8.5.1
-#        continue-on-error: true
-#        with:
-#          args: >
-#            -Dsonar.organization=${{ steps.sonar-auth.outputs.organization }}
-#            -Dsonar.projectKey=${{ steps.sonar-auth.outputs.project-key }}
+#        uses: SonarSource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304
+#        env:
+#          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+#          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

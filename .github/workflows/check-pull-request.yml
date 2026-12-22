@@ -40,8 +40,10 @@ jobs:
         run: |
           docker run -v /var/run/docker.sock:/var/run/docker.sock \
             -v ${{ github.workspace }}/.trivyignore.yaml:/work/.trivyignore.yaml \
+            -v ${{ github.workspace }}/.trivy-secret.yaml:/work/.trivy-secret.yaml \
             aquasec/trivy:0.75.0 image \
             --ignore-unfixed \
+            --secret-config /.trivy-secret.yaml \
             --ignorefile /work/.trivyignore.yaml \
             --exit-code 1 \
             trade-imports-entra-stub:latest

@@ -221,11 +221,3 @@ vulnerabilities:
       Vulnerable tar (7.5.22) is bundled inside npm itself, not the
       application. Cannot be upgraded via package.json overrides; a fix
       requires the base image to ship a newer npm version.
-
-allow-rules:
-  # Add file ignores here
-
-  - id: skip-secret-detector
-    description: skip secret_detector on the test key generated just for this test stub
-    path: /home/node/src/server/common/keys.js
-

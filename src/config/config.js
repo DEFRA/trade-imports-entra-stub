@@ -6,7 +6,6 @@ import convictFormatWithValidator from 'convict-format-with-validator'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
-const fourHoursMs = 14400000
 const oneWeekMs = 604800000
 
 const isProduction = process.env.NODE_ENV === 'production'
@@ -32,7 +31,7 @@ export const config = convict({
   port: {
     doc: 'The port to bind.',
     format: 'port',
-    default: 3000,
+    default: 3010,
     env: 'PORT'
   },
   staticCacheTimeout: {
@@ -96,8 +95,7 @@ export const config = convict({
       format: Array,
       default: isProduction
         ? ['req.headers.authorization', 'req.headers.cookie', 'res.headers']
-        : [],
-      env: 'LOG_REDACT'
+        : []
     }
   },
   httpProxy: {
@@ -112,88 +110,6 @@ export const config = convict({
     format: Boolean,
     default: isProduction,
     env: 'ENABLE_SECURE_CONTEXT'
-  },
-  session: {
-    cache: {
-      engine: {
-        doc: 'backend cache is written to',
-        format: ['redis', 'memory'],
-        default: isProduction ? 'redis' : 'memory',
-        env: 'SESSION_CACHE_ENGINE'
-      },
-      name: {
-        doc: 'server side session cache name',
-        format: String,
-        default: 'session',
-        env: 'SESSION_CACHE_NAME'
-      },
-      ttl: {
-        doc: 'server side session cache ttl',
-        format: Number,
-        default: fourHoursMs,
-        env: 'SESSION_CACHE_TTL'
-      }
-    },
-    cookie: {
-      ttl: {
-        doc: 'Session cookie ttl',
-        format: Number,
-        default: fourHoursMs,
-        env: 'SESSION_COOKIE_TTL'
-      },
-      password: {
-        doc: 'session cookie password',
-        format: String,
-        default: 'the-password-must-be-at-least-32-characters-long',
-        env: 'SESSION_COOKIE_PASSWORD',
-        sensitive: true
-      },
-      secure: {
-        doc: 'set secure flag on cookie',
-        format: Boolean,
-        default: isProduction,
-        env: 'SESSION_COOKIE_SECURE'
-      }
-    }
-  },
-  redis: {
-    host: {
-      doc: 'Redis cache host',
-      format: String,
-      default: '127.0.0.1',
-      env: 'REDIS_HOST'
-    },
-    username: {
-      doc: 'Redis cache username',
-      format: String,
-      default: '',
-      env: 'REDIS_USERNAME'
-    },
-    password: {
-      doc: 'Redis cache password',
-      format: '*',
-      default: '',
-      sensitive: true,
-      env: 'REDIS_PASSWORD'
-    },
-    keyPrefix: {
-      doc: 'Redis cache key prefix name used to isolate the cached results across multiple clients',
-      format: String,
-      default: 'trade-imports-entra-stub:',
-      env: 'REDIS_KEY_PREFIX'
-    },
-    useSingleInstanceCache: {
-      doc: 'Connect to a single instance of redis instead of a cluster.',
-      format: Boolean,
-      default: !isProduction,
-      env: 'USE_SINGLE_INSTANCE_CACHE'
-    },
-    useTLS: {
-      doc: 'Connect to redis using TLS',
-      format: Boolean,
-      default: isProduction,
-      env: 'REDIS_TLS'
-    }
   },
   nunjucks: {
     watch: {
@@ -215,48 +131,51 @@ export const config = convict({
       env: 'TRACING_HEADER'
     }
   },
-  cookieConsent: {
-    name: {
-      doc: 'Name of cookie that stores the user consent preference',
-      format: String,
-      default: `${encodeURIComponent('trade-imports-entra-stub')}_policy`
-    },
-    policy: {
-      clearInvalid: {
-        doc: 'Clear the cookie if it fails validation (e.g. bad JSON)',
-        format: Boolean,
-        default: true
-      },
-      encoding: {
-        doc: 'Hapi cookie encoding — base64json automatically serialises objects',
+  clients: {
+    btms: {
+      callbackBaseUrl: {
+        doc: 'Base URL for BTMS Application',
         format: String,
-        default: 'base64json'
+        default: 'http://localhost:3000',
+        env: 'CLIENTS_BTMS_CALLBACK_BASE_URL'
       },
-      isSameSite: {
-        doc: 'SameSite attribute — Lax allows the cookie on top-level navigations',
+      id: {
+        doc: 'Client Id for BTMS Application',
         format: String,
-        default: 'Lax'
+        sensitive: true,
+        default: '',
+        env: 'CLIENTS_BTMS_ID'
       },
-      isSecure: {
-        doc: 'Secure flag — only send cookie over HTTPS in production',
-        format: Boolean,
-        default: isProduction
+      secret: {
+        doc: 'Client Secret for BTMS Application',
+        format: String,
+        sensitive: true,
+        default: '',
+        env: 'CLIENTS_BTMS_SECRET'
+      },
+      groups: {
+        btmsAdminGroupId: {
+          doc: 'Group ID representing the BTMS Admin Group',
+          format: String,
+          sensitive: true,
+          default: '',
+          env: 'CLIENTS_BTMS_GROUPS_BTMS_ADMIN_GROUP_ID'
+        },
+        btmsPrivateBetaGroupId: {
+          doc: 'Group ID representing the BTMS Private Beta Group',
+          format: String,
+          sensitive: true,
+          default: '',
+          env: 'CLIENTS_BTMS_GROUPS_BTMS_PRIVATE_BETA_GROUP_ID'
+        },
+        btmsUserGroupId: {
+          doc: 'Group ID representing the BTMS User Group',
+          format: String,
+          sensitive: true,
+          default: '',
+          env: 'CLIENTS_BTMS_GROUPS_BTMS_USER_GROUP_ID'
+        }
       }
-    },
-    config: {
-      ttl: {
-        doc: 'Cookie time-to-live in milliseconds (1 year)',
-        format: 'nat',
-        default: 1000 * 60 * 60 * 24 * 365
-      }
-    }
-  },
-  googleAnalytics: {
-    googleTagManagerKey: {
-      doc: 'Google Tag Manager container ID (e.g. GTM-XXXXXXXX)',
-      format: String,
-      default: '',
-      env: 'GOOGLE_TAG_MANAGER_KEY'
     }
   }
 })

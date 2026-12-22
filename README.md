@@ -1,196 +1,109 @@
 # trade-imports-entra-stub
 
-[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=DEFRA_trade-imports-entra-stub&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=DEFRA_trade-imports-entra-stub)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=DEFRA_trade-imports-entra-stub&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DEFRA_trade-imports-entra-stub)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=DEFRA_trade-imports-entra-stub&metric=coverage)](https://sonarcloud.io/summary/new_code?id=DEFRA_trade-imports-entra-stub)
-
-Core delivery platform Node.js Frontend Template.
+Entra ID stub service providing OAuth 2.0/OIDC endpoints for Trade Imports Nexus Team testing and development.
 
 - [Requirements](#requirements)
-  - [Node.js](#nodejs)
-- [Server-side Caching](#server-side-caching)
-- [Redis](#redis)
-- [Local Development](#local-development)
-  - [Setup](#setup)
-  - [Development](#development)
-  - [Production](#production)
-  - [Npm scripts](#npm-scripts)
-  - [Update dependencies](#update-dependencies)
-  - [Formatting](#formatting)
-    - [Windows prettier issue](#windows-prettier-issue)
+- [Quick Start](#quick-start)
+- [Available Endpoints](#endpoints)
 - [Docker](#docker)
-  - [Development image](#development-image)
-  - [Production image](#production-image)
-  - [Docker Compose](#docker-compose)
-  - [Dependabot](#dependabot)
-  - [SonarCloud](#sonarcloud)
 - [Licence](#licence)
-  - [About the licence](#about-the-licence)
 
 ## Requirements
 
-### Node.js
+- nvm
+- [Node.js](http://nodejs.org/) (at least version 26)
 
-Please install Node Version Manager [nvm](https://github.com/creationix/nvm)
+## Quick Start
 
-To use the correct version of Node.js for this application, via nvm:
+Use supported version of Node:
 
-```bash
-cd trade-imports-entra-stub
+```
 nvm use
 ```
+Ensure you are using at least Node v26.
 
-## Server-side Caching
-
-We use Catbox for server-side caching. By default the service will use CatboxRedis when deployed and CatboxMemory for
-local development.
-You can override the default behaviour by setting the `SESSION_CACHE_ENGINE` environment variable to either `redis` or
-`memory`.
-
-Please note: CatboxMemory (`memory`) is _not_ suitable for production use! The cache will not be shared between each
-instance of the service and it will not persist between restarts.
-
-## Redis
-
-Redis is an in-memory key-value store. Every instance of a service has access to the same Redis key-value store similar
-to how services might have a database (or MongoDB). All frontend services are given access to a namespaced prefixed that
-matches the service name. e.g. `my-service` will have access to everything in Redis that is prefixed with `my-service`.
-
-If your service does not require a session cache to be shared between instances or if you don't require Redis, you can
-disable setting `SESSION_CACHE_ENGINE=false` or changing the default value in `src/config/index.js`.
-
-## Proxy
-
-We are using forward-proxy which is set up by default. Services are automatically configured with the proxy environment variables when deployed.
-
-Node.js 24 uses these variables to route outbound HTTP(S) requests through the proxy:
-
-NODE_USE_ENV_PROXY=1
-HTTPS_PROXY=...
-NO_PROXY=...
-
-No additional proxy configuration is required in the service.
-
-## Local Development
-
-### Setup
-
-Install application dependencies:
+Install dependencies:
 
 ```bash
 npm install
 ```
 
-### Git hooks
-
-Install git hooks (optional)
-
-```bash
-npm run git:hooks
-```
-
-### Development
-
-To run the application in `development` mode run:
+Run:
 
 ```bash
 npm run dev
 ```
 
-### Production
-
-To mimic the application running in `production` mode locally run:
+Run with Debugging:
 
 ```bash
-npm start
+npm run dev:debug
 ```
 
-### Npm scripts
+## Clients and Users
 
-All available Npm scripts can be seen in [package.json](./package.json)
-To view them in your command line run:
+Clients and users are defined in the codebase:
 
-```bash
-npm run
+- [src/server/common/clients.js](src/server/common/clients.js)
+- [src/server/common/users.js](src/server/common/users.js)
+
+## Public / Private Keys
+
+Keys used to sign and verify tokens are defined in the codebase:
+
+- [src/server/common/keys.js](src/server/common/keys.js)
+
+## Endpoints
+
+- `GET/POST /authorize` - OAuth 2.0 authorization endpoint
+- `POST /token` - Token exchange endpoint
+- `GET /jwks` - JSON Web Key Set endpoint
+- `POST /sign` - Token signing endpoint
+- `GET /.well-known/openid-configuration` - OIDC discovery endpoint
+
+## Application Environment variables
+
+For local development some environment variables can to be added to a `.env.local` file at the root of the project, (this will be ignored by Git). These will then be picked up by Convict in [src/config/config.js](src/config/config.js) when you start the app using `npm run dev`
+
+See .env.template for details of the minimum variables required for at least the BTMS Portal Frontend to work with this Entra Stub.
+
+## Environment variables (For Docker tests)
+
+```
+STUB_EXTERNAL_URL = URL that is used to redirect to the Stub UI
+STUB_INTERNAL_URL = URL that is used by calling service directly (via backend / HTTP calls)
+CALLBACK_BTMS_URL = Base URL for the BTMS Frontend Application
 ```
 
-### Update dependencies
+Override them as needed (e.g. Docker, or in environments).
 
-To update dependencies use [npm-check-updates](https://github.com/raineorshine/npm-check-updates):
+## Generate a token
 
-> The following script is a good start. Check out all the options on
-> the [npm-check-updates](https://github.com/raineorshine/npm-check-updates)
-
-```bash
-ncu --interactive --format group
-```
-
-### Formatting
-
-#### Windows prettier issue
-
-If you are having issues with formatting of line breaks on Windows update your global git config by running:
-
-```bash
-git config --global core.autocrlf false
+```sh
+curl -H 'Content-Type: application/json' -d '{"clientId":"THE CLIENT ID CONFIGURED IN env.local","username":"admin@btms.test"}' http://localhost:3010/sign
 ```
 
 ## Docker
 
-### Development image
-
-> [!TIP]
-> For Apple Silicon users, you may need to add `--platform linux/amd64` to the `docker run` command to ensure
-> compatibility fEx: `docker build --platform=linux/arm64 --no-cache --tag trade-imports-entra-stub`
-
-Build:
+### Development
 
 ```bash
-docker build --target development --no-cache --tag trade-imports-entra-stub:development .
+docker build --target development --tag trade-imports-entra-stub:dev .
+docker run -p 3010:3010 trade-imports-entra-stub:dev
 ```
 
-Run:
+### Production
 
 ```bash
-docker run -p 3000:3000 trade-imports-entra-stub:development
+docker build --tag trade-imports-entra-stub .
+docker run -p 3010:3010 trade-imports-entra-stub
 ```
 
-### Production image
-
-Build:
-
-```bash
-docker build --no-cache --tag trade-imports-entra-stub .
-```
-
-Run:
-
-```bash
-docker run -p 3000:3000 trade-imports-entra-stub
-```
-
-### Docker Compose
-
-A local environment with:
-
-- Floci (replacing Localstack) for AWS services (S3, SQS)
-- Redis
-- MongoDB
-- This service.
-- A commented out backend example.
+### With Docker Compose
 
 ```bash
 docker compose up --build -d
 ```
-
-### Dependabot
-
-We have added an example dependabot configuration file to the repository. You can enable it by renaming
-the [.github/example.dependabot.yml](.github/example.dependabot.yml) to `.github/dependabot.yml`
-
-### SonarCloud
-
-Instructions for setting up SonarCloud can be found in [sonar-project.properties](./sonar-project.properties).
 
 ## Licence
 
